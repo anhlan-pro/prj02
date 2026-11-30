@@ -1,7 +1,6 @@
 import React, { Component } from 'react';
 import { View, ScrollView, Text, ImageBackground } from 'react-native';
 import { Card } from 'react-native-elements';
-
 import { baseUrl } from '../shared/baseUrl';
 import { connect } from 'react-redux';
 import Loading from './LoadingComponent';

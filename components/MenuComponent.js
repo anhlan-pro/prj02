@@ -1,9 +1,7 @@
 import React, { Component } from 'react';
 import { FlatList, View } from 'react-native';
 import { ListItem, Avatar, Text } from 'react-native-elements';
-
 import { baseUrl } from '../shared/baseUrl';
-
 import { connect } from 'react-redux';
 import Loading from './LoadingComponent';
 import * as Animatable from 'react-native-animatable';

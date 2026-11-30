@@ -1,9 +1,7 @@
 import React, { Component } from 'react';
 import { Text, FlatList, View } from 'react-native';
 import { Card, ListItem, Avatar } from 'react-native-elements';
-//import { LEADERS } from '../shared/leaders';//
 import { ScrollView } from 'react-native-virtualized-view';
-//import { LEADERS } from '../shared/leaders';
 import { baseUrl } from '../shared/baseUrl';
 import Loading from './LoadingComponent';
 import * as Animatable from 'react-native-animatable';

@@ -1,9 +1,6 @@
-
 import React, { Component } from 'react';
 import { View, Text, ImageBackground, FlatList, Modal, Button, PanResponder, Alert } from 'react-native';
-
 import { Card, Icon, Rating, Input } from 'react-native-elements';
-
 import { ScrollView } from 'react-native-virtualized-view';
 import { baseUrl } from '../shared/baseUrl';
 import { connect } from 'react-redux';
@@ -13,43 +10,39 @@ import * as Animatable from 'react-native-animatable';
 
 const mapDispatchToProps = (dispatch) => ({
     postFavorite: (dishId) => dispatch(postFavorite(dishId)),
-
     postComment: (dishId, rating, author, comment) =>
         dispatch(postComment(dishId, rating, author, comment))
 });
 
-
 class RenderComments extends Component {
-
     render() {
         return (
             <Card>
                 <Card.Title>Comments</Card.Title>
                 <Card.Divider style={{ height: 1 }} />
-
                 <FlatList
                     data={this.props.comments}
                     renderItem={({ item, index }) =>
                         this.renderCommentItem(item, index)
                     }
-                    keyExtractor={(item) => item.id.toString()}
-                />
+                    keyExtractor={(item) => item.id.toString()} />
             </Card>
         );
     }
-
     renderCommentItem(item, index) {
         return (
             <View key={index} style={{ margin: 10 }}>
                 <Text style={{ fontSize: 14 }}>
                     {item.comment}
                 </Text>
-                <Rating startingValue={item.rating} imageSize={16} readonly style={{ flexDirection: 'row' }}
-                />
+                <Rating
+                    startingValue={item.rating}
+                    imageSize={16}
+                    readonly
+                    style={{ flexDirection: 'row' }} />
                 <Text style={{ fontSize: 12 }}>
                     {'-- ' + item.author + ', ' + item.date}
                 </Text>
-
             </View>
         );
     }
@@ -57,54 +50,73 @@ class RenderComments extends Component {
 
 class RenderDish extends Component {
     render() {
-        // gesture
         const recognizeDrag = ({ moveX, moveY, dx, dy }) => {
             if (dx < -200) return 1; // right to left
+            else if (dx > 200) return 2; // left to right
             return 0;
         };
+        const dish = this.props.dish;
         const panResponder = PanResponder.create({
-            onStartShouldSetPanResponder: (e, gestureState) => { return true; },
-            onPanResponderEnd: (e, gestureState) => {
+            onStartShouldSetPanResponder: () => false,
+            onMoveShouldSetPanResponder: (e, gestureState) => {
+                return (
+                    Math.abs(gestureState.dx) > 20 &&
+                    Math.abs(gestureState.dx) > Math.abs(gestureState.dy)
+                );
+            },
+            onPanResponderRelease: (e, gestureState) => {
                 if (recognizeDrag(gestureState) === 1) {
                     Alert.alert(
                         'Add Favorite',
                         'Are you sure you wish to add ' + dish.name + ' to favorite?',
                         [
-                            { text: 'Cancel', onPress: () => { /* nothing */ } },
-                            { text: 'OK', onPress: () => { this.props.favorite ? alert('Already favorite') : this.props.onPressFavorite() } },
+                            {
+                                text: 'Cancel',
+                                onPress: () => { }
+                            },
+                            {
+                                text: 'OK',
+                                onPress: () => {
+                                    this.props.favorite
+                                        ? alert('Already favorite')
+                                        : this.props.onPressFavorite();
+                                }
+                            }
                         ]
                     );
+                } else if (recognizeDrag(gestureState) === 2) {
+                    this.props.onPressComment();
                 }
-                return true;
             }
         });
-        const dish = this.props.dish;
 
         if (dish != null) {
             return (
                 <Card {...panResponder.panHandlers}>
                     <ImageBackground
                         source={{ uri: baseUrl + dish.image }}
-                        style={{
-                            width: '100%', height: 100, alignItems: 'center', justifyContent: 'center'
-                        }}>
+                        style={{ width: '100%', height: 100, alignItems: 'center', justifyContent: 'center' }}>
                         <Card.FeaturedTitle>
                             {dish.name}
                         </Card.FeaturedTitle>
-                    </ImageBackground><Text style={{ margin: 10 }}>{dish.description}
+                    </ImageBackground>
+                    <Text style={{ margin: 10 }}>
+                        {dish.description}
                     </Text>
                     <View
                         style={{ flexDirection: 'row', justifyContent: 'center' }}>
                         <Icon raised reverse name={this.props.favorite ? 'heart' : 'heart-o'} type='font-awesome' color='#f50'
-                            onPress={() => this.props.favorite ? alert('Already favorite') : this.props.onPressFavorite()}
-                        />
-                        <Icon raised reverse name='pencil' type='font-awesome' color='#f50'
-                            onPress={() => this.props.onPressComment()}
-                        />
+                            onPress={() =>
+                                this.props.favorite
+                                    ? alert('Already favorite')
+                                    : this.props.onPressFavorite()
+                            } />
+                        <Icon raised reverse name='pencil' type='font-awesome' color='#f50' onPress={() => this.props.onPressComment()} />
                     </View>
                 </Card>
             );
         }
+
         return <View />;
     }
 }
@@ -120,11 +132,14 @@ class ModalContent extends Component {
             comment: ''
         };
     }
-
     render() {
         return (
             <View
-                style={{ justifyContent: 'center', margin: 20 }}>
+                style={{
+                    justifyContent: 'center',
+                    margin: 20
+                }}
+            >
 
                 <Rating
                     startingValue={this.state.rating}
@@ -207,6 +222,8 @@ const mapStateToProps = (state) => {
     };
 };
 
+
+// Dish Detail
 class Dishdetail extends Component {
 
     constructor(props) {
@@ -233,18 +250,30 @@ class Dishdetail extends Component {
 
         return (
             <ScrollView>
-                <Animatable.View animation='fadeInDown' duration={2000} delay={1000}>
+
+                <Animatable.View
+                    animation='fadeInDown'
+                    duration={2000}
+                    delay={1000}
+                >
                     <RenderDish
                         dish={dish}
                         favorite={favorite}
                         onPressFavorite={() => this.markFavorite(dishId)}
                         onPressComment={() =>
                             this.setState({ showModal: true })
-                        } />
+                        }
+                    />
                 </Animatable.View>
-                <Animatable.View animation='fadeInUp' duration={2000} delay={1000}>
+
+                <Animatable.View
+                    animation='fadeInUp'
+                    duration={2000}
+                    delay={1000}
+                >
                     <RenderComments comments={comments} />
                 </Animatable.View>
+
                 <Modal
                     animationType={'slide'}
                     visible={this.state.showModal}
@@ -252,7 +281,6 @@ class Dishdetail extends Component {
                         this.setState({ showModal: false })
                     }
                 >
-
                     <ModalContent
                         dishId={dishId}
                         postComment={this.props.postComment}
@@ -260,7 +288,6 @@ class Dishdetail extends Component {
                             this.setState({ showModal: false })
                         }
                     />
-
                 </Modal>
 
             </ScrollView>
